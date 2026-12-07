@@ -926,6 +926,8 @@ npm run test:native
 
 گزارش آزمون تاریخی و نتیجهٔ این بررسی در [VALIDATION.md](docs/VALIDATION.md) آمده است. [Workflow فعال CI](https://github.com/nikvpn-iran/NIKvpn-WAR/blob/main/.github/workflows/ci.yml) روی Windows و Linux آزمون‌های پروژه، ساخت بسته و آزمون فایل اجرایی را اجرا می‌کند و باینری، ZIP و `SHA256SUMS` را به‌صورت artifact نگه می‌دارد. [وضعیت اجرای GitHub Actions](https://github.com/nikvpn-iran/NIKvpn-WAR/actions/workflows/ci.yml) را برای commit موردنظر بررسی کنید.
 
+[اجرای تأییدشدهٔ CI](https://github.com/nikvpn-iran/NIKvpn-WAR/actions/runs/47841838938) روی هر دو میزبان Windows و Ubuntu موفق بود؛ آزمون بومی فایل اجرایی Linux `amd64` هم گذشت. این نتیجه تأیید نصب systemd، Docker، اجرای ARM64/macOS یا عملکرد روی اپراتورهای ایران نیست.
+
 <a id="troubleshooting"></a>
 
 ## رفع اشکال
