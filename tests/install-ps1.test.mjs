@@ -121,6 +121,29 @@ test('installer is UTF-8 with BOM for Windows PowerShell 5.1', () => {
   assert.deepEqual([...readFileSync(installer).subarray(0, 3)], [0xef, 0xbb, 0xbf]);
 });
 
+test('README download command parses the BOM retained by Invoke-RestMethod in PowerShell 5.1', { skip: !windows }, () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const command = readme.split(/\r?\n/).find(line => line.startsWith('& ([scriptblock]::Create(') && line.includes('Invoke-RestMethod'));
+  assert.ok(command, 'README must contain the runnable Windows install command');
+  assert.match(command, / -Run$/);
+  const wrapper = `
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+function Invoke-RestMethod([string]$Uri) {
+  if ($Uri -cne 'https://raw.githubusercontent.com/nikvpn-iran/NIKvpn-WAR/main/scripts/install.ps1') { throw 'Unexpected README download URL' }
+  return ([string][char]0xFEFF + [IO.File]::ReadAllText(${ps(installer)}))
+}
+try {
+  ${command.replace(/ -Run$/, ' -Help')}
+  exit 0
+} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }
+`;
+  const result = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(wrapper, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /نصب شخصی nikvpn-war/);
+});
+
 test('successful pinned and latest installs preserve data, old versions, and quoted launch paths', { skip: !windows }, t => {
   const f = fixture(t), data = path.join(f.localData, 'nikvpn-war/data');
   const captureExe = path.join(f.directory, 'capture.exe'), captured = path.join(f.directory, 'arguments.txt');

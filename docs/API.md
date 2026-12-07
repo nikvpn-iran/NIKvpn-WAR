@@ -6,7 +6,7 @@ Module github.com/nikvpn-iran/nikvpn-war. Shared types internal/model/model.go a
 
 Errors: non-2xx `{ "error": "human readable error" }`. Success resources returned directly, arrays never null. API state endpoint returns `{profiles:[], nodes:[], settings:{}, events:[], results:[], runtimes:[], engines:[], system:{version,os,arch,uptimeSeconds,localOnly,proxyAddress}}`. Do not include secrets in events/results. GET state returns local profile secrets (authenticated same origin only), and uses Cache-Control no-store. Frontend never sends them to third parties.
 
-- GET /api/health -> {ok:true,version:"0.1.0"}
+- GET /api/health -> {ok:true,version:"0.1.1"}
 - GET /api/state -> above state
 - POST /api/profiles -> Profile (generate ID/date; validate)
 - PUT /api/profiles/{id} -> Profile; stop a managed process before editing; old measurements are invalidated and a changed/disabled proxy endpoint is deselected

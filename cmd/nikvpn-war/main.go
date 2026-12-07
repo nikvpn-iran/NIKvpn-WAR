@@ -24,7 +24,7 @@ import (
 	"github.com/nikvpn-iran/nikvpn-war/internal/store"
 )
 
-var version = "0.1.0"
+var version = "0.1.1"
 var commit = "development"
 
 func main() {
