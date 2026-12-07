@@ -10,6 +10,9 @@ import test from 'node:test';
 const installer = fileURLToPath(new URL('../scripts/install.ps1', import.meta.url));
 const windows = process.platform === 'win32';
 const powershell = windows ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe') : 'powershell.exe';
+// PowerShell 7 runners can pass incompatible module paths to Windows PowerShell
+// 5.1. Let that child shell initialize its own matching system module paths.
+const powershellEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
 const asset = 'nikvpn-war-windows-amd64.zip';
 const zipRoot = 'nikvpn-war-windows-amd64';
 const ps = value => `'${String(value).replaceAll("'", "''")}'`;
@@ -107,7 +110,7 @@ try {
     writeFileSync(wrapperPath, utf8bom(wrapper));
     const result = spawnSync(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', wrapperPath], {
       encoding: 'utf8', timeout: 30_000, windowsHide: true,
-      env: { ...process.env, LOCALAPPDATA: localData, TEMP: temp, TMP: temp },
+      env: { ...powershellEnv, LOCALAPPDATA: localData, TEMP: temp, TMP: temp },
     });
     assert.ifError(result.error);
     return { ...result, output: result.stdout + result.stderr };
@@ -138,7 +141,7 @@ try {
   exit 0
 } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }
 `;
-  const result = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(wrapper, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  const result = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(wrapper, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30_000, windowsHide: true, env: powershellEnv });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /نصب شخصی nikvpn-war/);
@@ -148,7 +151,7 @@ test('successful pinned and latest installs preserve data, old versions, and quo
   const f = fixture(t), data = path.join(f.localData, 'nikvpn-war/data');
   const captureExe = path.join(f.directory, 'capture.exe'), captured = path.join(f.directory, 'arguments.txt');
   const compile = `Add-Type -TypeDefinition 'using System; using System.IO; using System.Text; public class Capture { public static void Main(string[] args) { File.WriteAllLines(Environment.GetEnvironmentVariable("NIKVPN_INSTALLER_TEST_ARGS"), args, new UTF8Encoding(false)); } }' -OutputAssembly ${ps(captureExe)} -OutputType ConsoleApplication`;
-  const compiler = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(compile, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  const compiler = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(compile, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30_000, windowsHide: true, env: powershellEnv });
   assert.ifError(compiler.error);
   assert.equal(compiler.status, 0, compiler.stdout + compiler.stderr);
   f.release([
@@ -176,7 +179,7 @@ test('successful pinned and latest installs preserve data, old versions, and quo
   assert.equal(launch.cwd, f.installDir);
   const invoked = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', launcher], {
     encoding: 'utf8', timeout: 30_000, windowsHide: true, cwd: f.temp,
-    env: { ...process.env, NIKVPN_INSTALLER_TEST_ARGS: captured },
+    env: { ...powershellEnv, NIKVPN_INSTALLER_TEST_ARGS: captured },
   });
   assert.ifError(invoked.error);
   assert.equal(invoked.status, 0, invoked.stdout + invoked.stderr);
