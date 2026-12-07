@@ -59,6 +59,7 @@ function zip(entries) {
 
 function fixture(t, { platform = 'linux', arch = 'amd64', entries: modify, manifest } = {}) {
   const tempRoot = windows && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Temp/opencode') : os.tmpdir();
+  mkdirSync(tempRoot, { recursive: true });
   const directory = mkdtempSync(path.join(tempRoot, 'nikvpn-install-test-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const bin = path.join(directory, 'bin'), temp = path.join(directory, 'temp'), homeDir = path.join(directory, 'home');
