@@ -1,0 +1,38 @@
+# Optional example: copy to .github/workflows/ci.yml to enable GitHub Actions.
+name: Build and verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nikvpn-war-${{ runner.os }}
+          path: |
+            dist/nikvpn-war-*.zip
+            dist/SHA256SUMS

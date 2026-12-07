@@ -1,0 +1,15 @@
+{
+  "name": "nikvpn-war-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build and verify the offline nikvpn-war personal connectivity panel",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/check.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "test:native": "node tests/native.mjs",
+    "release": "node scripts/build.mjs --release",
+    "start": "node scripts/start.mjs"
+  },
+  "engines": {"node": ">=22.12"}
+}

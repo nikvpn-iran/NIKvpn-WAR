@@ -1,0 +1,15 @@
+# Security and data handling
+
+The default HTTP listener is `127.0.0.1:8787`; the mixed application proxy is `127.0.0.1:10870`. The latter is deliberately restricted to loopback. A local user or malicious software with access to your account is inside the trust boundary. This is a personal administration panel, not an isolated multi-tenant service.
+
+The API checks Host and Origin, uses same-origin HttpOnly sessions, rejects cross-origin mutations and does not enable broad CORS. Remote administration requires a configured password. Use HTTPS or SSH forwarding; a password over plaintext remote HTTP is exposed to the network. Host/Origin checks do not replace transport encryption. For a reverse proxy, configure its exact HTTPS origin with `--public-origin` or `NIKVPN_PUBLIC_ORIGIN` and preserve the Host header. This requires authentication even with a loopback backend and sets Secure session cookies for that origin. Arbitrary forwarded headers are not trusted.
+
+Profiles include private keys, secrets and imported URIs. Authenticated API state is sensitive and is not meant to be shared. No telemetry, analytics or third-party fonts are fetched by the UI. A probe deliberately contacts its configured test destination from the panel's machine or through the selected proxy. Use a destination you trust; operators can change the probe URL.
+
+Local state is AES-GCM encrypted with a generated local key, written atomically, and protected with owner permissions where the OS supports them. Anyone able to copy both the database and its local key can decrypt it. Full disk encryption and Windows ACLs remain the operator's responsibility. A password-encrypted export is the portable backup; losing its password makes it unrecoverable. A reference/offline guide export is redacted, while a deployment ZIP intentionally contains private operational configuration and must be stored privately.
+
+Engine binaries are supplied by the operator and registered against an expected SHA256. Verify that expected value through a trustworthy upstream channel before registration. Hash matching detects different bytes; it does not make executable code safe. Native configuration may intentionally instruct an engine to open listeners or use the network. Review imported configurations and run the panel as a normal user. Privileged networking tools should run in separately scoped services.
+
+Subprocess commands use argument arrays rather than shell configuration strings. The panel does not execute upstream installers, rewrite the host firewall, configure the default route or enable a system VPN. Offline deployment installers are exported files for the operator to review and run on the intended server.
+
+Report a vulnerability privately through the repository owner's published contact when available. Do not publish credentials or real private configurations in an issue. Source and release downloads are hosted at https://github.com/nikvpn-iran/NIKvpn-WAR; no GitHub credential is required for installing public releases.

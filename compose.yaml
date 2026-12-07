@@ -1,0 +1,16 @@
+services:
+  panel:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      NIKVPN_ADMIN_PASSWORD: ${NIKVPN_ADMIN_PASSWORD:?Set a unique password of 12+ characters}
+    volumes:
+      - panel-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  panel-data:

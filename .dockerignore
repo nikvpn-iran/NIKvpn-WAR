@@ -1,0 +1,9 @@
+.git
+data
+dist
+.tools
+.cache
+web/node_modules
+web/dist
+*.log
+.env
