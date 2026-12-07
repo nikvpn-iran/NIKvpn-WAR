@@ -1,4 +1,3 @@
-# Optional example: copy to .github/workflows/ci.yml to enable GitHub Actions.
 name: Build and verify
 
 on:
@@ -11,7 +10,9 @@ permissions:
 
 jobs:
   test:
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -33,6 +34,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nikvpn-war-${{ runner.os }}
+          if-no-files-found: error
           path: |
-            dist/nikvpn-war-*.zip
+            dist/nikvpn-war-*
             dist/SHA256SUMS

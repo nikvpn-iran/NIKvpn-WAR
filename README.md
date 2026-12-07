@@ -922,9 +922,9 @@ npm run test:native
 - آزمایش میدانی ایران/خارج و DNS واگذارشده روی چند اپراتور، با ثبت زمان و شرایط واقعی.
 - اجرای واقعی Docker، سرویس لینوکس، ارائه‌دهندگان ابری و اتصال به 3X-UI واقعی؛ ساخت باینری یا mock جای آن‌ها را نمی‌گیرد.
 - تکمیل آزمون همهٔ فرم‌ها، موبایل، سازگاری نسخه‌های موتور و رفتار خرابی دیسک/قطع فرایند.
-- فعال‌کردن و تأیید workflow Windows/Linux در GitHub و آزمون بومی بسته‌های هر پلتفرم.
+- نگهداری آزمون‌های Windows/Linux در GitHub و آزمون بومی بسته‌های سایر پلتفرم‌ها.
 
-گزارش آزمون تاریخی و نتیجهٔ این بررسی در [VALIDATION.md](docs/VALIDATION.md) آمده است. [نمونهٔ غیرفعال CI روی GitHub](https://github.com/nikvpn-iran/NIKvpn-WAR/blob/main/docs/ci/build-and-verify.example.yml) برای Windows/Linux آماده است؛ برای فعال‌سازی آن را به `.github/workflows/ci.yml` کپی کنید. انتشار اولیه با مجوز فعلی توکن، اجازهٔ ثبت فایل Workflow را نداشت؛ CI فعال یا اجرای موفق آن در GitHub ادعا نمی‌شود.
+گزارش آزمون تاریخی و نتیجهٔ این بررسی در [VALIDATION.md](docs/VALIDATION.md) آمده است. [Workflow فعال CI](https://github.com/nikvpn-iran/NIKvpn-WAR/blob/main/.github/workflows/ci.yml) روی Windows و Linux آزمون‌های پروژه، ساخت بسته و آزمون فایل اجرایی را اجرا می‌کند و باینری، ZIP و `SHA256SUMS` را به‌صورت artifact نگه می‌دارد. [وضعیت اجرای GitHub Actions](https://github.com/nikvpn-iran/NIKvpn-WAR/actions/workflows/ci.yml) را برای commit موردنظر بررسی کنید.
 
 <a id="troubleshooting"></a>
 

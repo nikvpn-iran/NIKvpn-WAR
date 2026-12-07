@@ -20,7 +20,7 @@ The cloud tests check generated JavaScript syntax and mocked forwarding behavior
 
 No live Iran/foreign server pair, delegated DNS domain, real cloud deployment or operator/SIM field test has been supplied. No upstream installers ran and no host firewall or system routes were changed. Engine executables are not bundled in application releases.
 
-Reproduce local checks with `npm test`, `npm run build` and `npm run test:smoke`. The optional `npm run test:native` also needs a separately verified Xray binary, its expected SHA256, and network access to the configured HTTPS test destination. The Windows/Linux GitHub workflow is supplied as an inactive example at `docs/ci/build-and-verify.example.yml`. The publication credential lacks Workflow write permission, so the example is outside `.github/workflows`; no hosted workflow run is claimed. A repository owner with the required permission can enable it by copying it to `.github/workflows/ci.yml`.
+Reproduce local checks with `npm test`, `npm run build` and `npm run test:smoke`. The optional `npm run test:native` also needs a separately verified Xray binary, its expected SHA256, and network access to the configured HTTPS test destination. The active Windows/Linux GitHub workflow is `.github/workflows/ci.yml`; it runs the checks, builds the host package, smoke-tests the executable and uploads the executable, ZIP and checksum manifest. Each matrix job runs independently with a 20-minute limit. Hosted run results are available at https://github.com/nikvpn-iran/NIKvpn-WAR/actions/workflows/ci.yml; the earlier local results below do not substitute for a successful hosted run.
 
 ## Documentation review — 2026-12-07
 
